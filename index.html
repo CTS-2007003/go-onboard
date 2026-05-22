@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>go-onboard — an interactive guide to picking up Go</title>
+<meta name="description" content="An interactive guide for engineers picking up Go. Works for Java/Spring devs and for anyone new to the language. 20 topics, basics through Spring Boot conversion.">
+<meta property="og:title" content="go-onboard — an interactive guide to picking up Go">
+<meta property="og:description" content="20 topics, basics through Spring Boot conversion. Single page, no install.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0e1116">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1116;
+    --bg-2:#161a22;
+    --bg-3:#1c2230;
+    --line:#262d3a;
+    --line-2:#384155;
+    --ink:#e6edf3;
+    --ink-2:#9aa6b8;
+    --ink-3:#6b7689;
+    --java:#ff8a3d;
+    --go:#00add8;
+    --accent:#c8ff5e;
+    --warn:#ffd166;
+    --danger:#ff5e6c;
+    --purple:#c792ea;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;line-height:1.55}
+  body{min-height:100vh;background:
+    radial-gradient(800px 400px at 90% -10%, rgba(0,173,216,.08), transparent 60%),
+    radial-gradient(700px 400px at -10% 110%, rgba(255,138,61,.07), transparent 60%),
+    var(--bg);
+  }
+  .grain{position:fixed;inset:0;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");z-index:0}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 24px 80px;position:relative;z-index:1}
+
+  header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:baseline;gap:14px}
+  .logo{font-family:'Fraunces',serif;font-weight:800;font-size:34px;letter-spacing:-1px;line-height:1}
+  .logo .slash{color:var(--ink-3);font-weight:400;margin:0 6px}
+  .logo .from{color:var(--java)}
+  .logo .to{color:var(--go)}
+  .tag{color:var(--ink-2);font-size:12.5px}
+  .meta{display:flex;gap:18px;font-size:11.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.12em;align-items:center}
+  .meta .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:6px;box-shadow:0 0 10px var(--accent)}
+
+  .mode-toggle{display:inline-flex;background:var(--bg-2);border:1px solid var(--line);border-radius:7px;padding:3px;gap:2px}
+  .mode-toggle button{background:transparent;border:none;color:var(--ink-3);font:inherit;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:5px;cursor:pointer;transition:all .15s}
+  .mode-toggle button:hover{color:var(--ink-2)}
+  .mode-toggle button.active{background:var(--bg-3);color:var(--accent)}
+  .mode-toggle button.active.plain{color:var(--go)}
+
+  /* tab bar — replaces sidebar */
+  .tabs-wrap{position:sticky;top:0;background:var(--bg);padding:14px 0 12px;margin:18px 0 4px;z-index:10;border-bottom:1px solid var(--line)}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+  .tabs::-webkit-scrollbar{height:4px}
+  .tabs::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:2px}
+  .tab{background:transparent;border:1px solid var(--line);color:var(--ink-2);padding:7px 12px;border-radius:6px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px;transition:all .12s;flex-shrink:0}
+  .tab:hover{color:var(--ink);border-color:var(--line-2)}
+  .tab.active{background:var(--bg-3);color:var(--accent);border-color:var(--accent)}
+  .tab .n{color:var(--ink-3);font-size:11px}
+  .tab.active .n{color:var(--accent)}
+  .tab.section-head{color:var(--purple);border-color:transparent;padding-left:0;font-size:10.5px;text-transform:uppercase;letter-spacing:.18em;cursor:default;pointer-events:none}
+  .tab.section-head:not(:first-child){margin-left:8px;padding-left:14px;border-left:1px solid var(--line)}
+
+  .lead{margin:8px 0 26px}
+  .lead h1{font-family:'Fraunces',serif;font-weight:600;font-size:28px;line-height:1.15;letter-spacing:-.5px;max-width:780px}
+  .lead h1 em{font-style:italic;color:var(--ink-2)}
+  .lead .kbd{font-size:11.5px;color:var(--ink-3);margin-top:8px}
+  .lead .kbd kbd{background:var(--bg-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 6px;color:var(--ink);font-family:inherit;font-size:11px;margin:0 2px}
+
+  .topic-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:6px;flex-wrap:wrap}
+  .topic-num{color:var(--ink-3);font-size:12px;letter-spacing:.1em}
+  .topic-head h2{font-family:'Fraunces',serif;font-weight:600;font-size:28px;letter-spacing:-.4px;line-height:1.1}
+  .topic-sub{color:var(--ink-2);font-size:13px;margin:2px 0 18px}
+
+  .panes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.panes{grid-template-columns:1fr}}
+  .pane{border:1px solid var(--line);border-radius:10px;background:var(--bg-2);overflow:hidden;display:flex;flex-direction:column}
+  .pane-head{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--bg-3),var(--bg-2))}
+  .pane-head .lang{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;letter-spacing:.04em}
+  .pane-head .lang .badge{width:8px;height:8px;border-radius:2px}
+  .pane.java .badge{background:var(--java)}
+  .pane.go .badge{background:var(--go)}
+  .pane.single{margin-top:14px}
+
+  .intro-card{margin:14px 0 0;border:1px solid var(--line);background:linear-gradient(180deg,rgba(0,173,216,.06),rgba(0,173,216,.02));border-radius:10px;padding:16px 18px}
+  .intro-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--go);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .intro-label::before{content:'';width:6px;height:6px;background:var(--go);border-radius:50%;box-shadow:0 0 8px var(--go)}
+  .intro-body{font-size:14px;line-height:1.75;color:var(--ink)}
+  .intro-body code{background:var(--bg-3);padding:1px 6px;border-radius:3px;font-size:12.5px;color:var(--ink)}
+  .intro-body strong{color:var(--accent);font-weight:500}
+  .intro-body em{color:var(--ink-2);font-style:italic}
+  .pane-head .file{color:var(--ink-3);font-size:11px;margin-left:8px}
+  .pane-head .copy{background:transparent;border:1px solid var(--line-2);color:var(--ink-2);font:inherit;font-size:11px;padding:3px 9px;border-radius:5px;cursor:pointer;transition:all .12s}
+  .pane-head .copy:hover{color:var(--ink);border-color:var(--ink-2)}
+  .pane-head .copy.copied{color:var(--accent);border-color:var(--accent)}
+  pre.code{margin:0;padding:14px 16px;font-size:12.5px;line-height:1.65;overflow-x:auto;white-space:pre;flex:1}
+  pre.code .kw{color:#c792ea}
+  pre.code .ty{color:#ffcb6b}
+  pre.code .st{color:#c3e88d}
+  pre.code .nm{color:#82aaff}
+  pre.code .cm{color:#5c6773;font-style:italic}
+  pre.code .ann{color:#ff8a3d}
+
+  .note{margin-top:14px;border-left:2px solid var(--accent);background:rgba(200,255,94,.04);padding:12px 16px;border-radius:0 8px 8px 0;font-size:13px;line-height:1.7;color:var(--ink)}
+  .note strong{color:var(--accent);font-weight:500}
+  .note code{background:var(--bg-3);padding:1px 5px;border-radius:3px;font-size:12px;color:var(--ink)}
+
+  .gotchas{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:760px){.gotchas{grid-template-columns:1fr}}
+  .gotcha{border:1px solid var(--line);background:var(--bg-2);border-radius:8px;padding:11px 13px}
+  .gotcha .hd{font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--danger);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .gotcha .hd::before{content:'';width:6px;height:6px;background:var(--danger);border-radius:50%}
+  .gotcha p{font-size:12.5px;color:var(--ink-2);line-height:1.65}
+  .gotcha code{color:var(--ink);background:var(--bg-3);padding:1px 5px;border-radius:3px;font-size:11.5px}
+
+  /* advanced topic enhancements */
+  .arch{margin:14px 0;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--bg-2)}
+  .arch-title{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--purple);margin-bottom:14px}
+  .arch-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .arch-row:last-child{margin-bottom:0}
+  .arch-label{font-size:11px;color:var(--ink-3);width:80px;flex-shrink:0;text-transform:uppercase;letter-spacing:.1em}
+  .arch-box{padding:5px 11px;border-radius:5px;font-size:12px;border:1px solid var(--line-2);background:var(--bg-3);color:var(--ink-2)}
+  .arch-box.java{border-color:rgba(255,138,61,.4);color:var(--java)}
+  .arch-box.go{border-color:rgba(0,173,216,.4);color:var(--go)}
+  .arch-arrow{color:var(--ink-3);font-size:14px}
+
+  .map-table{margin:14px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg-2)}
+  .map-row{display:grid;grid-template-columns:1fr 36px 1fr;gap:0;padding:10px 16px;border-bottom:1px solid var(--line);align-items:center;font-size:12.5px}
+  .map-row:last-child{border-bottom:none}
+  .map-row.head{background:var(--bg-3);color:var(--ink-3);text-transform:uppercase;letter-spacing:.12em;font-size:10.5px;padding:9px 16px}
+  .map-row .j{color:var(--java)}
+  .map-row .g{color:var(--go)}
+  .map-row .arr{color:var(--ink-3);text-align:center}
+  .map-row code{background:var(--bg-3);padding:1px 5px;border-radius:3px;font-size:11.5px;color:var(--ink)}
+
+  .controls{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);gap:12px;flex-wrap:wrap}
+  .controls .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{background:var(--bg-2);border:1px solid var(--line-2);color:var(--ink);font:inherit;font-size:12.5px;padding:7px 13px;border-radius:6px;cursor:pointer;transition:all .12s;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);color:#0e1116;border-color:var(--accent);font-weight:500}
+  .btn.primary:hover{background:#d4ff7a;border-color:#d4ff7a;color:#0e1116}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .progress-bar{flex:1;min-width:160px;max-width:280px;height:4px;background:var(--bg-3);border-radius:2px;overflow:hidden}
+  .progress-bar .fill{height:100%;background:var(--accent);transition:width .25s ease}
+  .progress-label{font-size:11px;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+  ::selection{background:var(--accent);color:#0e1116}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--line-2)}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo"><span class="from">java</span><span class="slash">→</span><span class="to">go</span></div>
+      <div class="tag">// interactive translation guide for engineers</div>
+    </div>
+    <div class="meta">
+      <div class="mode-toggle" id="mode-toggle" role="tablist" aria-label="Mode">
+        <button data-mode="java" class="active">Java mode</button>
+        <button data-mode="plain" class="plain">Plain mode</button>
+      </div>
+      <span><span class="dot"></span>v3 · basics + advanced</span>
+    </div>
+  </header>
+
+  <div class="lead">
+    <h1>You already know how to code.<br><em>This is just a different keyboard.</em></h1>
+    <div class="kbd">switch <kbd>Java</kbd> ↔ <kbd>Plain</kbd> mode above · navigate with <kbd>←</kbd> <kbd>→</kbd></div>
+  </div>
+
+  <div class="tabs-wrap">
+    <div class="tabs" id="tabs"></div>
+  </div>
+
+  <main>
+    <section id="topic"></section>
+
+    <div class="controls">
+      <button class="btn" id="prev">← Previous</button>
+      <div class="progress-bar"><div class="fill" id="fill"></div></div>
+      <div class="progress-label" id="plabel">01 / —</div>
+      <div class="btns">
+        <button class="btn" id="play">Open in Go Playground ↗</button>
+        <button class="btn primary" id="next">Next →</button>
+      </div>
+    </div>
+
+    <footer>
+      <span>// no telemetry · no tracking · save the page, share the page</span>
+      <span>built for engineers picking up Go</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+const LESSONS = [
+  // ============ BASICS ============
+  { section: "basics", name: "Hello world", sub: "Programs are packages, not classes.",
+    java: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello");\n  }\n}`,
+    plainIntro: "A Go program is a small file. It starts with which group of files it belongs to, brings in any helpers it needs, and runs a function called <code>main</code>. That's it — no class wrapper, no setup ceremony.",
+        go: `package main\n\nimport "fmt"\n\nfunc main() {\n  fmt.Println("Hello")\n}`,
+    note: "<strong>No classes.</strong> A Go program is a <em>package</em> with a <code>main</code> function. All files in the same folder belong to the same package.",
+    plainNote: "<strong>A Go program has a tiny bit of structure.</strong> Every file declares which <em>package</em> it belongs to — usually <code>main</code> for an app, or a name like <code>order</code> for a library. You import any helpers you need (here, <code>fmt</code> for printing). Execution starts at the <code>main</code> function.",
+    gotchas: [
+      ["Filename ≠ class name", "Go cares about the <code>package</code> declaration, not the filename. Multiple files can share <code>package main</code>."],
+      ["Imports are strict", "Unused imports are compile errors. Wire <code>goimports</code> into your editor — it handles this automatically."]
+    ],
+    play: `package main\n\nimport "fmt"\n\nfunc main() {\n  fmt.Println("Hello")\n}`
+  },
+  { section: "basics", name: "Variables", sub: "Short declaration is your new best friend.",
+    java: `int count = 5;\nString name = "Vishnu";\nfinal double PI = 3.14;\nvar inferred = new ArrayList<String>();`,
+    plainIntro: "Three ways to make a value: <code>x := 5</code> creates and assigns in one shot. <code>var x int</code> creates one with a default value. <code>const PI = 3.14</code> is for things that never change. The computer figures out the type so you don't have to spell it out.",
+        go: `count := 5\nname := "Vishnu"\nconst PI = 3.14\ninferred := []string{}`,
+    note: "<strong><code>:=</code> declares and infers</strong>. <code>var x int</code> is explicit (useful for zero values). <code>const</code> replaces <code>final</code> — but only for compile-time constants (numbers, strings, bools).",
+    plainNote: "<strong>Go is statically typed but feels light.</strong> <code>x := 5</code> creates a variable and figures out its type from the value. <code>var x int</code> creates one explicitly without a starting value (it begins at <code>0</code>). <code>const</code> is for true constants — values fixed at compile time. There's no <code>null</code>; uninitialized values start at a sensible default.",
+    gotchas: [
+      ["Zero values exist", "Declared but unassigned variables get zero values: <code>0</code>, <code>\"\"</code>, <code>false</code>, <code>nil</code>. No NPE for primitives."],
+      ["Unused variables fail to compile", "Declare it, use it. Use <code>_</code> for intentional discards."]
+    ],
+    play: `package main\n\nimport "fmt"\n\nfunc main() {\n  count := 5\n  name := "Vishnu"\n  const PI = 3.14\n  fmt.Println(count, name, PI)\n}`
+  },
+  { section: "basics", name: "Structs", sub: "Data and behavior, decoupled.",
+    java: `public class User {\n  private String name;\n  private int age;\n  public User(String n, int a) {\n    this.name = n; this.age = a;\n  }\n  public String greet() {\n    return "Hi " + name;\n  }\n}`,
+    plainIntro: "A <strong>struct</strong> is a bundle of related fields — a user has a name and an age, an order has an ID and a total. Methods are functions you attach to a struct so you can call <code>user.Greet()</code>. A capital first letter means \"others can use this\"; a lowercase letter means \"private to this folder\".",
+        go: `type User struct {\n  Name string\n  Age  int\n}\n\nfunc (u User) Greet() string {\n  return "Hi " + u.Name\n}\n\n// usage\nu := User{Name: "Vishnu", Age: 30}`,
+    note: "<strong>No classes — structs with methods attached.</strong> Methods declared outside the type with a receiver. <strong>Capitalized = exported. Lowercase = package-private.</strong>",
+    plainNote: "<strong>Go keeps data and behavior loosely separate.</strong> A <code>struct</code> is a record of fields. Methods are functions with a <em>receiver</em> — the bit in parens before the function name — that says \"this method belongs to this type.\" The <strong>capitalization rule for visibility</strong> is unusual but powerful: <code>Name</code> is visible everywhere, <code>name</code> is private to its folder. No <code>public</code>/<code>private</code> keywords needed.",
+    gotchas: [
+      ["No constructors", "Use struct literals. For complex init, write a <code>NewUser(...)</code> function returning <code>*User</code>."],
+      ["Value vs pointer receivers", "<code>func (u User)</code> gets a copy. <code>func (u *User)</code> can mutate. Pick one per type — don't mix."]
+    ],
+    play: `package main\n\nimport "fmt"\n\ntype User struct {\n  Name string\n  Age  int\n}\n\nfunc (u User) Greet() string {\n  return "Hi " + u.Name\n}\n\nfunc main() {\n  u := User{Name: "Vishnu", Age: 30}\n  fmt.Println(u.Greet())\n}`
+  },
+  { section: "basics", name: "Errors", sub: "Errors are values. Not exceptions.",
+    java: `try {\n  String data = readFile("config.json");\n  process(data);\n} catch (IOException e) {\n  log.error("read failed", e);\n  throw new RuntimeException(e);\n}`,
+    plainIntro: "Go doesn't throw errors — it <em>returns</em> them. Functions hand back two things: the result, and an error (which is <code>nil</code> when nothing went wrong). You check the error after every call. It looks repetitive, and that's the point: nothing fails silently.",
+        go: `data, err := readFile("config.json")\nif err != nil {\n  return fmt.Errorf("read config: %w", err)\n}\nif err := process(data); err != nil {\n  return fmt.Errorf("process: %w", err)\n}`,
+    note: "<strong>No exceptions.</strong> Functions return <code>(result, error)</code>. The <code>if err != nil</code> check is everywhere. Wrap with <code>%w</code> to preserve the chain.",
+    plainNote: "<strong>Errors are just values.</strong> Functions in Go often return two things: the result, and an error. If the error is <code>nil</code>, all went well. Otherwise something went wrong and you handle it. Wrapping with <code>fmt.Errorf(\"...: %w\", err)</code> keeps a chain of context, so you can see where a failure started without losing the original cause.",
+    gotchas: [
+      ["<code>panic</code> is not catch", "For truly exceptional failures only. Never use for control flow."],
+      ["Don't ignore errors", "<code>data, _ := ...</code> compiles but is almost always wrong. Linters flag it."]
+    ],
+    play: `package main\n\nimport (\n  "errors"\n  "fmt"\n)\n\nfunc readFile(name string) (string, error) {\n  if name == "" {\n    return "", errors.New("empty filename")\n  }\n  return "file contents", nil\n}\n\nfunc main() {\n  data, err := readFile("config.json")\n  if err != nil {\n    fmt.Println("error:", err)\n    return\n  }\n  fmt.Println(data)\n}`
+  },
+  { section: "basics", name: "Slices & maps", sub: "ArrayList and HashMap, demystified.",
+    java: `List<String> names = new ArrayList<>();\nnames.add("Alice");\nnames.add("Bob");\n\nMap<String, Integer> ages = new HashMap<>();\nages.put("Alice", 30);\nint a = ages.getOrDefault("X", 0);`,
+    plainIntro: "Two everyday containers. A <strong>slice</strong> <code>[]T</code> is a growable list. A <strong>map</strong> <code>map[K]V</code> is a lookup table — keys point to values. Two quirks: when you grow a slice with <code>append</code>, always save the result back. And asking a map for a missing key returns a default value, not an error.",
+        go: `names := []string{}\nnames = append(names, "Alice", "Bob")\n\nages := map[string]int{}\nages["Alice"] = 30\na := ages["X"]            // zero value if missing\nv, ok := ages["X"]        // ok=false if missing`,
+    note: "<strong><code>[]T</code> is a slice</strong>. <strong><code>map[K]V</code></strong> is the hashmap. <code>append</code> returns a new slice header — <em>always reassign</em>. Missing map keys return the zero value, not <code>null</code>.",
+    plainNote: "<strong>Two everyday containers.</strong> A <em>slice</em> <code>[]T</code> is a growable, ordered list. A <em>map</em> <code>map[K]V</code> is a key-value lookup table. Two quirks to remember: <code>append</code> returns a (possibly new) slice — always assign it back with <code>s = append(s, x)</code>. And asking a map for a missing key returns the zero value silently — use the <code>v, ok := m[k]</code> form to detect absence.",
+    gotchas: [
+      ["Slice aliasing bites", "Slices share backing arrays. <code>b := a[1:3]</code> sees mutations to <code>a</code>. Use <code>append([]T{}, a...)</code> to copy."],
+      ["Map iteration order is random", "Go intentionally randomizes. If you need order, sort the keys."]
+    ],
+    play: `package main\n\nimport "fmt"\n\nfunc main() {\n  names := []string{}\n  names = append(names, "Alice", "Bob")\n  ages := map[string]int{"Alice": 30}\n  fmt.Println(names, ages)\n  v, ok := ages["Unknown"]\n  fmt.Println(v, ok)\n}`
+  },
+  { section: "basics", name: "Interfaces", sub: "Implicit satisfaction — the biggest mindset shift.",
+    java: `public interface Repository {\n  User findById(String id);\n}\n\npublic class UserRepo implements Repository {\n  @Override\n  public User findById(String id) { ... }\n}`,
+    plainIntro: "An interface is a list of methods. Any type that has those methods automatically counts as that interface — no special declaration. So you can write code that works with \"anything that can save itself\" without caring whether it saves to disk, a database, or memory.",
+        go: `type Repository interface {\n  FindById(id string) User\n}\n\ntype UserRepo struct{}\n\n// no "implements" keyword — UserRepo satisfies\n// Repository simply by having the right methods\nfunc (r UserRepo) FindById(id string) User {\n  return User{Name: "from " + id}\n}`,
+    note: "<strong>Interfaces are satisfied implicitly.</strong> If your type has the methods, it qualifies. Declare interfaces <em>at the consumer site</em>. Keep them small — single-method interfaces are idiomatic.",
+    plainNote: "<strong>An interface is just a list of methods.</strong> Any type that has those methods automatically satisfies the interface — Go figures it out, you don't declare it. This means you can write functions that accept \"anything that knows how to save itself\" without forcing every type to declare loyalty to an interface up front. Idiomatic Go keeps interfaces small — often just one or two methods.",
+    gotchas: [
+      ["Don't define interfaces upfront", "Resist the Java reflex. Write concrete types first, extract interfaces when polymorphism is actually needed."],
+      ["<code>nil</code> interface trap", "An interface holding a typed nil pointer is <em>not</em> <code>nil</code>. Return bare <code>nil</code> from error-returning functions."]
+    ],
+    play: `package main\n\nimport "fmt"\n\ntype User struct{ Name string }\n\ntype Repository interface {\n  FindById(id string) User\n}\n\ntype UserRepo struct{}\n\nfunc (r UserRepo) FindById(id string) User {\n  return User{Name: "from " + id}\n}\n\nfunc main() {\n  var r Repository = UserRepo{}\n  fmt.Println(r.FindById("u-123"))\n}`
+  },
+  { section: "basics", name: "Concurrency", sub: "Goroutines and channels, not threads and locks.",
+    java: `ExecutorService pool = Executors.newFixedThreadPool(4);\nFuture<String> f = pool.submit(() -> fetch());\nString result = f.get();\npool.shutdown();`,
+    plainIntro: "Put the word <code>go</code> in front of a function call and it runs in the background. These background tasks are called <strong>goroutines</strong> and they're so cheap you can have thousands. To pass values between them, you use a <strong>channel</strong> — a pipe one goroutine writes to and another reads from.",
+        go: `// goroutines are cheap — thousands are fine\nch := make(chan string)\ngo func() {\n  ch <- fetch()\n}()\nresult := <-ch`,
+    note: "<strong><code>go f()</code> spawns a goroutine.</strong> Channels communicate between them. <em>Don't communicate by sharing memory — share memory by communicating.</em> Use <code>sync.WaitGroup</code> for batches, <code>context.Context</code> for cancellation.",
+    plainNote: "<strong>This is Go's standout feature.</strong> Stick <code>go</code> in front of any function call and it runs in the background — these tasks are <strong>goroutines</strong>, and they're so cheap you can run thousands at once on a single machine. To send a value from one goroutine to another, you use a <strong>channel</strong> (<code>chan T</code>) — think of it as a typed pipe. The Go motto: <em>don't share memory and lock it — share values by passing them on channels</em>.",
+    gotchas: [
+      ["Goroutine leaks", "A goroutine blocked on a channel nobody writes to leaks forever. Always have a cancellation path via <code>context.Context</code>."],
+      ["Loop variable capture", "Before Go 1.22, <code>for _, x := range items { go use(x) }</code> shared <code>x</code>. Fixed in 1.22+. Check your go.mod version."]
+    ],
+    play: `package main\n\nimport (\n  "fmt"\n  "time"\n)\n\nfunc fetch() string {\n  time.Sleep(100 * time.Millisecond)\n  return "done"\n}\n\nfunc main() {\n  ch := make(chan string)\n  go func() { ch <- fetch() }()\n  fmt.Println(<-ch)\n}`
+  },
+  { section: "basics", name: "Generics", sub: "They exist. They're restrained.",
+    java: `public <T> List<T> filter(List<T> in, Predicate<T> p) {\n  return in.stream().filter(p).toList();\n}`,
+    plainIntro: "Sometimes you want to write a function that works on any type — like a filter that works on lists of numbers <em>and</em> lists of strings. The <code>[T any]</code> syntax says \"T can be any type, just use the same one throughout.\" Go added this late and the culture is to use it sparingly.",
+        go: `func Filter[T any](in []T, keep func(T) bool) []T {\n  out := []T{}\n  for _, v := range in {\n    if keep(v) {\n      out = append(out, v)\n    }\n  }\n  return out\n}`,
+    note: "<strong>Generics arrived in Go 1.18.</strong> Less ceremonial than Java — no wildcards, no <code>? extends</code>, no erasure. <strong>Use sparingly</strong> — interfaces still cover most cases.",
+    plainNote: "<strong>Type parameters let you write code that works on many types.</strong> The brackets <code>[T any]</code> say \"T stands in for whatever type the caller picks.\" <code>any</code> means literally any type; <code>comparable</code> means types you can use with <code>==</code>. Go added generics in 2022 and the culture is to use them sparingly — for genuine reusable utilities like a generic filter or cache, not as a default.",
+    gotchas: [
+      ["Don't reach for generics first", "If you'd write the same code 2–3 times, fine. Otherwise an interface or <code>any</code> is usually clearer."],
+      ["No generic methods on types", "Type parameters live on functions and types, not on methods. This trips up Java devs writing fluent APIs."]
+    ],
+    play: `package main\n\nimport "fmt"\n\nfunc Filter[T any](in []T, keep func(T) bool) []T {\n  out := []T{}\n  for _, v := range in {\n    if keep(v) { out = append(out, v) }\n  }\n  return out\n}\n\nfunc main() {\n  evens := Filter([]int{1,2,3,4,5}, func(n int) bool { return n%2 == 0 })\n  fmt.Println(evens)\n}`
+  },
+  { section: "basics", name: "HTTP server", sub: "The standard library is the framework.",
+    java: `// Spring Boot\n@RestController\n@RequestMapping("/api")\nclass UserController {\n  @GetMapping("/users/{id}")\n  User get(@PathVariable String id) {\n    return userService.find(id);\n  }\n}`,
+    plainIntro: "Go can serve a web API straight out of the box — no framework needed. You register a path (\"GET /users/{id}\"), give it a function that handles requests, and start listening. The function gets two things: a place to write the response, and the incoming request.",
+        go: `package main\n\nimport "net/http"\n\nfunc main() {\n  http.HandleFunc("GET /api/users/{id}",\n    func(w http.ResponseWriter, r *http.Request) {\n      id := r.PathValue("id")\n      w.Write([]byte("user: " + id))\n    })\n  http.ListenAndServe(":8080", nil)\n}`,
+    note: "<strong>HTTP is in the standard library.</strong> Go 1.22+ added method+path routing to the stdlib mux. For production teams reach for <code>chi</code>, <code>gin</code>, or <code>echo</code> — but <code>net/http</code> alone is genuinely production-grade.",
+    plainNote: "<strong>Go can run an HTTP server out of the box.</strong> No web framework needed for most services — <code>net/http</code> is in the standard library and production-grade. You register a route by saying \"when a request comes in for this path, call this function.\" The function gets a writer (where you put the response) and the incoming request. As of Go 1.22, the built-in router supports method-and-path patterns like <code>GET /users/{id}</code>.",
+    gotchas: [
+      ["Don't reach for a framework on day one", "Spring conditioning makes you want one. Try stdlib first."],
+      ["Middleware is just function wrapping", "<code>func(http.Handler) http.Handler</code>. No annotations. Chain by hand or use chi's router."]
+    ],
+    play: `package main\n\nimport (\n  "fmt"\n  "net/http"\n)\n\nfunc main() {\n  http.HandleFunc("/users/", func(w http.ResponseWriter, r *http.Request) {\n    fmt.Fprintln(w, "user endpoint")\n  })\n  fmt.Println("listening on :8080")\n  http.ListenAndServe(":8080", nil)\n}`
+  },
+  { section: "basics", name: "JSON", sub: "Tags, not annotations.",
+    java: `// Jackson\npublic class User {\n  @JsonProperty("user_name")\n  private String userName;\n  @JsonIgnore\n  private String password;\n}\n\nUser u = mapper.readValue(json, User.class);`,
+    plainIntro: "To convert structs to and from JSON, you label each field with a tiny tag in backticks: <code>`json:\"user_name\"`</code>. The standard library handles the rest. One thing to remember: only fields starting with a capital letter make it into the JSON.",
+        go: `type User struct {\n  UserName string \`json:"user_name"\`\n  Password string \`json:"-"\`\n}\n\nvar u User\nerr := json.Unmarshal(data, &u)`,
+    note: "<strong>Struct tags drive serialization.</strong> The <code>json</code> package is in stdlib. <code>json:\"-\"</code> excludes a field. <code>json:\"name,omitempty\"</code> skips zero values.",
+    plainNote: "<strong>Struct tags drive serialization.</strong> Those backtick strings after each field — like <code>`json:\"user_name\"`</code> — tell Go how to name the field in JSON. <code>json:\"-\"</code> hides a field. <code>json:\"name,omitempty\"</code> skips empty values. The <code>encoding/json</code> package handles encoding and decoding. <em>Common first-day surprise:</em> only fields whose names start with a capital letter end up in the JSON. Lowercase fields silently vanish.",
+    gotchas: [
+      ["Unexported fields are invisible", "Only capitalized fields marshal. Lowercase silently disappears from JSON output."],
+      ["Numbers default to float64", "Unmarshaling into <code>interface{}</code> turns numbers into <code>float64</code>. Use <code>json.Number</code> or typed structs for precision."]
+    ],
+    play: `package main\n\nimport (\n  "encoding/json"\n  "fmt"\n)\n\ntype User struct {\n  UserName string \`json:"user_name"\`\n  Password string \`json:"-"\`\n}\n\nfunc main() {\n  u := User{UserName: "vishnu", Password: "secret"}\n  b, _ := json.Marshal(u)\n  fmt.Println(string(b))\n}`
+  },
+  { section: "basics", name: "Dependency injection", sub: "Just pass it. No container required.",
+    java: `@Service\npublic class OrderService {\n  @Autowired\n  private OrderRepo repo;\n  @Autowired\n  private PaymentClient payments;\n}`,
+    plainIntro: "When one piece of code needs another (a service needs a database, a database needs a connection), Go's answer is: just pass it in. A constructor function takes the dependencies as arguments and stores them. You wire everything together by hand at the start of your program. No magic container, no annotations.",
+        go: `type OrderService struct {\n  repo     OrderRepo\n  payments PaymentClient\n}\n\nfunc NewOrderService(r OrderRepo, p PaymentClient) *OrderService {\n  return &OrderService{repo: r, payments: p}\n}\n\n// in main.go you wire them up explicitly:\nsvc := NewOrderService(repo, paymentClient)`,
+    note: "<strong>No magic container.</strong> Wire dependencies by hand in <code>main</code>. Sounds tedious until you do it — then you realize <em>you can see the whole graph in one place</em>. For larger apps, <code>google/wire</code> offers compile-time DI.",
+    plainNote: "<strong>No framework, no magic, no annotations.</strong> When one piece of code depends on another, you pass it in through a constructor function. Then you wire the whole graph together by hand in <code>main()</code>. It sounds tedious until you do it — then you realize you can see your entire app's wiring on one screen. Stack traces start where you'd expect, and there are no surprise auto-injected fields.",
+    gotchas: [
+      ["Don't recreate Spring", "Resist the urge to build a runtime DI container. Constructor wiring scales further than it looks."],
+      ["Interfaces in the consumer", "Define <code>OrderRepo</code> in the service package that uses it, not in the repo package. Keeps dependency arrows clean."]
+    ],
+    play: `package main\n\nimport "fmt"\n\ntype OrderRepo interface{ Find(id string) string }\ntype fakeRepo struct{}\nfunc (fakeRepo) Find(id string) string { return "order-" + id }\n\ntype OrderService struct{ repo OrderRepo }\nfunc NewOrderService(r OrderRepo) *OrderService { return &OrderService{repo: r} }\nfunc (s *OrderService) Get(id string) string { return s.repo.Find(id) }\n\nfunc main() {\n  svc := NewOrderService(fakeRepo{})\n  fmt.Println(svc.Get("42"))\n}`
+  },
+  { section: "basics", name: "Testing", sub: "Tests live next to the code.",
+    java: `// JUnit\n@Test\nvoid testAdd() {\n  assertEquals(5, calc.add(2, 3));\n}`,
+    plainIntro: "Tests live in files ending in <code>_test.go</code> right next to the code they test. Each test is a function starting with <code>Test</code>. Run <code>go test</code> and Go finds them all. No separate testing framework to install — assertions are just plain <code>if</code> checks.",
+        go: `// file: calc_test.go (same package)\nfunc TestAdd(t *testing.T) {\n  got := Add(2, 3)\n  if got != 5 {\n    t.Errorf("Add(2,3) = %d, want 5", got)\n  }\n}`,
+    note: "<strong>Testing is built in.</strong> Files named <code>*_test.go</code>, functions named <code>TestXxx(t *testing.T)</code>. Run with <code>go test ./...</code>. Table-driven tests with <code>t.Run</code> are the idiomatic pattern.",
+    plainNote: "<strong>Testing is part of the language.</strong> Put your tests in files ending <code>_test.go</code> next to the code, name each test function <code>TestSomething</code>, and run <code>go test ./...</code>. Assertions are plain <code>if</code> checks — simple, easy to debug, no magic. The idiomatic pattern for testing many cases is <em>table-driven</em>: a slice of input/expected pairs, looped with <code>t.Run</code>. Benchmarks (<code>BenchmarkXxx</code>) and fuzz tests are built in too.",
+    gotchas: [
+      ["No <code>@BeforeEach</code>", "Setup at the top of the test or via <code>t.Cleanup(fn)</code> for teardown. Helpers take <code>t</code>."],
+      ["Benchmarks are first-class", "<code>func BenchmarkXxx(b *testing.B)</code> + <code>go test -bench=.</code>. No separate JMH."]
+    ],
+    play: `package main\n\nimport "fmt"\n\nfunc Add(a, b int) int { return a + b }\n\nfunc main() {\n  if Add(2, 3) != 5 {\n    fmt.Println("FAIL")\n    return\n  }\n  fmt.Println("ok")\n}`
+  },
+
+  // ============ ADVANCED — SPRING BOOT → GO ============
+  {
+    section: "advanced", name: "Project layout", sub: "Spring's Maven layout vs Go's flat package tree.",
+    java: `src/main/java/com/macys/orders/\n  ├─ OrdersApplication.java\n  ├─ controller/OrderController.java\n  ├─ service/OrderService.java\n  ├─ repository/OrderRepository.java\n  ├─ model/Order.java\n  └─ config/AppConfig.java\nsrc/main/resources/application.yml\nsrc/test/java/...\npom.xml`,
+    go: `orders/\n  ├─ cmd/orders/main.go       // entry point\n  ├─ internal/                // private packages\n  │   ├─ order/               // domain + service\n  │   │   ├─ order.go         // Order struct\n  │   │   ├─ service.go       // OrderService\n  │   │   └─ service_test.go\n  │   ├─ httpapi/             // transport layer\n  │   │   └─ handler.go\n  │   └─ store/               // persistence\n  │       └─ postgres.go\n  ├─ config.yaml\n  └─ go.mod`,
+    note: "<strong>Go has a different mental model.</strong> Layers organized by <em>capability</em>, not by Spring's <em>technical role</em>. The <code>internal/</code> directory is special — the Go compiler enforces that nothing outside the module can import it. <code>cmd/&lt;name&gt;/main.go</code> is the conventional entry point.",
+    gotchas: [
+      ["Don't recreate <code>controller/service/repository</code>", "It works, but feels Java-shaped. Group by <em>domain</em> (order, payment, inventory) and let each domain own its handler + service + store."],
+      ["Circular imports are forbidden", "Go's compiler blocks them outright. If <code>order</code> imports <code>payment</code> and vice versa, the build fails. Forces you to extract shared types into a third package."]
+    ],
+    play: `package main\n\nimport "fmt"\n\nfunc main() {\n  fmt.Println("see structure on the left — nothing to run here")\n}`
+  },
+  {
+    section: "advanced", name: "App bootstrap", sub: "main.go is the new @SpringBootApplication.",
+    java: `@SpringBootApplication\npublic class OrdersApplication {\n  public static void main(String[] args) {\n    SpringApplication.run(\n      OrdersApplication.class, args);\n  }\n}\n\n// @ComponentScan finds beans\n// @EnableAutoConfiguration wires:\n//   - DataSource from application.yml\n//   - Web server\n//   - Health endpoints\n//   - etc.`,
+    go: `func main() {\n  cfg, err := loadConfig()\n  if err != nil { log.Fatal(err) }\n\n  db, err := sql.Open("pgx", cfg.DBURL)\n  if err != nil { log.Fatal(err) }\n  defer db.Close()\n\n  store := store.NewPostgres(db)\n  svc   := order.NewService(store)\n  api   := httpapi.NewHandler(svc)\n\n  srv := &http.Server{\n    Addr:    ":" + cfg.Port,\n    Handler: api.Routes(),\n  }\n  log.Printf("listening on %s", srv.Addr)\n  log.Fatal(srv.ListenAndServe())\n}`,
+    note: "<strong>Bootstrap is explicit.</strong> No autoconfiguration. You read config, open the database, construct services, and start the server — in that order, in <code>main</code>. <em>Sounds painful, becomes liberating</em>: stack traces start at <code>main</code>, not inside reflection.",
+    gotchas: [
+      ["No classpath scanning", "Forget <code>@ComponentScan</code>. If a type isn't constructed in <code>main</code>, it doesn't exist at runtime."],
+      ["Graceful shutdown isn't automatic", "Spring handles SIGTERM for you. In Go, use <code>signal.NotifyContext</code> + <code>srv.Shutdown(ctx)</code>. Skipping this drops in-flight requests on deploy."]
+    ],
+    play: `package main\n\nimport (\n  "context"\n  "log"\n  "net/http"\n  "os/signal"\n  "syscall"\n  "time"\n)\n\nfunc main() {\n  ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)\n  defer stop()\n\n  mux := http.NewServeMux()\n  mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {\n    w.Write([]byte("ok"))\n  })\n  srv := &http.Server{Addr: ":8080", Handler: mux}\n\n  go func() {\n    log.Println("listening on :8080")\n    srv.ListenAndServe()\n  }()\n\n  <-ctx.Done()\n  shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)\n  defer cancel()\n  srv.Shutdown(shutdownCtx)\n  log.Println("stopped cleanly")\n}`
+  },
+  {
+    section: "advanced", name: "REST controller", sub: "@RestController → handler + chi.Mux.",
+    java: `@RestController\n@RequestMapping("/api/orders")\n@RequiredArgsConstructor\npublic class OrderController {\n  private final OrderService service;\n\n  @GetMapping("/{id}")\n  public OrderDto get(@PathVariable String id) {\n    return service.find(id);\n  }\n\n  @PostMapping\n  public ResponseEntity<OrderDto> create(\n      @Valid @RequestBody CreateOrderReq req) {\n    var o = service.create(req);\n    return ResponseEntity\n      .status(HttpStatus.CREATED).body(o);\n  }\n}`,
+    go: `type Handler struct {\n  svc *order.Service\n}\n\nfunc NewHandler(s *order.Service) *Handler {\n  return &Handler{svc: s}\n}\n\nfunc (h *Handler) Routes() http.Handler {\n  r := chi.NewRouter()\n  r.Get("/api/orders/{id}", h.get)\n  r.Post("/api/orders", h.create)\n  return r\n}\n\nfunc (h *Handler) get(w http.ResponseWriter, r *http.Request) {\n  id := chi.URLParam(r, "id")\n  o, err := h.svc.Find(r.Context(), id)\n  if err != nil { httpError(w, err); return }\n  writeJSON(w, http.StatusOK, o)\n}\n\nfunc (h *Handler) create(w http.ResponseWriter, r *http.Request) {\n  var req CreateOrderReq\n  if err := json.NewDecoder(r.Body).Decode(&req); err != nil {\n    httpError(w, err); return\n  }\n  if err := req.Validate(); err != nil {\n    httpError(w, err); return\n  }\n  o, err := h.svc.Create(r.Context(), req)\n  if err != nil { httpError(w, err); return }\n  writeJSON(w, http.StatusCreated, o)\n}`,
+    note: "<strong>No annotation magic — explicit routing and decoding.</strong> Typical stack: <code>chi</code> for routing, <code>validator/v10</code> for request validation, small helpers (<code>writeJSON</code>, <code>httpError</code>) shared across handlers. The handler struct holds dependencies, methods are the endpoints.",
+    gotchas: [
+      ["No global exception handler", "Each handler returns errors explicitly. Centralize via a helper like <code>httpError(w, err)</code> that maps domain errors to HTTP status codes."],
+      ["Always pass <code>r.Context()</code> down", "Spring carries request context invisibly. In Go you pass <code>ctx</code> through every call — that's the cancellation path when the client disconnects."]
+    ],
+    play: `package main\n\nimport (\n  "encoding/json"\n  "fmt"\n  "net/http"\n)\n\nfunc main() {\n  http.HandleFunc("GET /api/orders/{id}", func(w http.ResponseWriter, r *http.Request) {\n    id := r.PathValue("id")\n    json.NewEncoder(w).Encode(map[string]string{"id": id, "status": "open"})\n  })\n  fmt.Println("try: curl localhost:8080/api/orders/42")\n  http.ListenAndServe(":8080", nil)\n}`
+  },
+  {
+    section: "advanced", name: "Service layer", sub: "@Service → struct with constructor.",
+    java: `@Service\n@RequiredArgsConstructor\n@Transactional\npublic class OrderService {\n  private final OrderRepository repo;\n  private final PaymentClient payments;\n  private final EventPublisher events;\n\n  public OrderDto create(CreateOrderReq req) {\n    var o = new Order(req);\n    repo.save(o);\n    payments.charge(o);\n    events.publish(new OrderCreated(o));\n    return OrderDto.from(o);\n  }\n}`,
+    go: `type Store interface {\n  Save(ctx context.Context, o *Order) error\n}\ntype Payments interface {\n  Charge(ctx context.Context, o *Order) error\n}\ntype Events interface {\n  Publish(ctx context.Context, e Event) error\n}\n\ntype Service struct {\n  store    Store\n  payments Payments\n  events   Events\n}\n\nfunc NewService(s Store, p Payments, e Events) *Service {\n  return &Service{store: s, payments: p, events: e}\n}\n\nfunc (s *Service) Create(ctx context.Context, req CreateReq) (*Order, error) {\n  o := NewOrder(req)\n  if err := s.store.Save(ctx, o); err != nil {\n    return nil, fmt.Errorf("save order: %w", err)\n  }\n  if err := s.payments.Charge(ctx, o); err != nil {\n    return nil, fmt.Errorf("charge: %w", err)\n  }\n  if err := s.events.Publish(ctx, OrderCreated{ID: o.ID}); err != nil {\n    return nil, fmt.Errorf("publish: %w", err)\n  }\n  return o, nil\n}`,
+    note: "<strong>Dependencies as interfaces, defined here in the service package.</strong> The store, payment client, and event bus are <em>described</em> here as small interfaces — their concrete implementations live elsewhere. This makes the service trivially testable with hand-rolled fakes.",
+    gotchas: [
+      ["No <code>@Transactional</code>", "You manage transactions explicitly — pass a <code>*sql.Tx</code> through, or pass a function to a <code>store.WithTx(fn)</code> helper. Verbose but visible."],
+      ["Errors in the middle leave you mid-flight", "Saved an order but payment failed? You decide: compensate, retry, or accept eventual consistency. No framework magic to save you — and that's actually clearer than Spring's silent rollbacks."]
+    ],
+    play: `package main\n\nimport (\n  "context"\n  "fmt"\n)\n\ntype Order struct{ ID string }\ntype Store interface{ Save(ctx context.Context, o *Order) error }\ntype memStore struct{}\nfunc (memStore) Save(ctx context.Context, o *Order) error { return nil }\n\ntype Service struct{ store Store }\nfunc NewService(s Store) *Service { return &Service{store: s} }\nfunc (s *Service) Create(ctx context.Context, id string) (*Order, error) {\n  o := &Order{ID: id}\n  if err := s.store.Save(ctx, o); err != nil { return nil, err }\n  return o, nil\n}\n\nfunc main() {\n  svc := NewService(memStore{})\n  o, _ := svc.Create(context.Background(), "ord-42")\n  fmt.Printf("%+v\\n", o)\n}`
+  },
+  {
+    section: "advanced", name: "Repository", sub: "JPA repo → sqlx or sqlc.",
+    java: `@Repository\npublic interface OrderRepository\n    extends JpaRepository<Order, String> {\n  Optional<Order> findByCustomerId(String id);\n  List<Order> findByStatusAndCreatedAfter(\n    String status, Instant after);\n}\n\n// @Query annotations for complex queries\n// Entities auto-mapped via @Entity, @Column`,
+    go: `// Domain interface lives in the order package:\ntype Store interface {\n  Find(ctx context.Context, id string) (*Order, error)\n  Save(ctx context.Context, o *Order) error\n  ByCustomer(ctx context.Context, custID string) ([]*Order, error)\n}\n\n// Implementation in internal/store/postgres.go:\ntype Postgres struct{ db *sql.DB }\n\nfunc NewPostgres(db *sql.DB) *Postgres {\n  return &Postgres{db: db}\n}\n\nfunc (p *Postgres) Find(ctx context.Context, id string) (*order.Order, error) {\n  const q = \`SELECT id, customer_id, status, total\n             FROM orders WHERE id = $1\`\n  var o order.Order\n  err := p.db.QueryRowContext(ctx, q, id).\n    Scan(&o.ID, &o.CustomerID, &o.Status, &o.Total)\n  if errors.Is(err, sql.ErrNoRows) {\n    return nil, order.ErrNotFound\n  }\n  if err != nil {\n    return nil, fmt.Errorf("query order: %w", err)\n  }\n  return &o, nil\n}`,
+    note: "<strong>No ORM by default.</strong> Most Go teams write SQL — either by hand with <code>database/sql</code>+<code>sqlx</code>, or generate type-safe code with <code>sqlc</code> from <code>.sql</code> files. <code>GORM</code> exists but is controversial — it brings back Hibernate-style surprises Go was designed to avoid.",
+    gotchas: [
+      ["No lazy loading", "There's no proxy magic. If you need related data, JOIN it or do a second query. No <code>LazyInitializationException</code> — but also no free graph traversal."],
+      ["<code>QueryRowContext</code> + <code>Scan</code> is the pattern", "Pass <code>ctx</code>, scan into pointers, check for <code>sql.ErrNoRows</code> specifically. <code>errors.Is</code> is how you distinguish 'not found' from real failures."]
+    ],
+    play: `package main\n\nimport (\n  "context"\n  "errors"\n  "fmt"\n)\n\nvar ErrNotFound = errors.New("not found")\n\ntype Order struct{ ID, Status string }\ntype memStore struct{ data map[string]*Order }\n\nfunc (s *memStore) Find(ctx context.Context, id string) (*Order, error) {\n  o, ok := s.data[id]\n  if !ok { return nil, ErrNotFound }\n  return o, nil\n}\n\nfunc main() {\n  s := &memStore{data: map[string]*Order{"42": {ID: "42", Status: "open"}}}\n  o, err := s.Find(context.Background(), "42")\n  if err != nil { fmt.Println(err); return }\n  fmt.Printf("%+v\\n", o)\n\n  _, err = s.Find(context.Background(), "999")\n  fmt.Println("missing:", errors.Is(err, ErrNotFound))\n}`
+  },
+  {
+    section: "advanced", name: "Config", sub: "application.yml → env vars + struct.",
+    java: `# application.yml\nserver:\n  port: 8080\ndatasource:\n  url: jdbc:postgresql://localhost/orders\n  username: \${DB_USER}\n  password: \${DB_PASS}\nfeatures:\n  newPricing: true\n\n# In code:\n@ConfigurationProperties("datasource")\npublic class DbConfig {\n  private String url;\n  private String username;\n  ...\n}`,
+    go: `type Config struct {\n  Port         string \`env:"PORT" envDefault:"8080"\`\n  DBURL        string \`env:"DB_URL,required"\`\n  DBUser       string \`env:"DB_USER,required"\`\n  DBPass       string \`env:"DB_PASS,required"\`\n  NewPricing   bool   \`env:"FEATURE_NEW_PRICING"\`\n}\n\nfunc loadConfig() (Config, error) {\n  var cfg Config\n  if err := env.Parse(&cfg); err != nil {\n    return cfg, fmt.Errorf("load config: %w", err)\n  }\n  return cfg, nil\n}\n\n// uses github.com/caarlos0/env/v11`,
+    note: "<strong>Env vars are the default.</strong> 12-factor by convention. Libraries like <code>caarlos0/env</code> or <code>spf13/viper</code> bind env → struct. YAML/TOML still work for static config, but secrets and per-env values come from the environment. <em>Tag-driven, no reflection-heavy autoconfig.</em>",
+    gotchas: [
+      ["Validate at startup", "Use <code>required</code> tags. If the DB URL is missing, fail loudly at <code>main</code>, not on the first request three hours later."],
+      ["Feature flags don't hot-reload by default", "Spring's <code>@RefreshScope</code> doesn't exist. For dynamic flags, integrate with a flag service (LaunchDarkly, ConfigCat, Unleash) or poll a config endpoint."]
+    ],
+    play: `package main\n\nimport (\n  "fmt"\n  "os"\n)\n\ntype Config struct {\n  Port  string\n  DBURL string\n}\n\nfunc loadConfig() (Config, error) {\n  cfg := Config{Port: getenv("PORT", "8080"), DBURL: os.Getenv("DB_URL")}\n  if cfg.DBURL == "" {\n    return cfg, fmt.Errorf("DB_URL is required")\n  }\n  return cfg, nil\n}\n\nfunc getenv(k, fallback string) string {\n  if v := os.Getenv(k); v != "" { return v }\n  return fallback\n}\n\nfunc main() {\n  os.Setenv("DB_URL", "postgres://localhost/orders")\n  cfg, err := loadConfig()\n  if err != nil { fmt.Println(err); return }\n  fmt.Printf("%+v\\n", cfg)\n}`
+  },
+  {
+    section: "advanced", name: "Mapping cheatsheet", sub: "Quick reference for migration planning.",
+    isMap: true,
+    rows: [
+      ["@SpringBootApplication + main()", "func main() in cmd/<name>/main.go"],
+      ["@RestController, @RequestMapping", "handler struct + chi.Router"],
+      ["@GetMapping, @PostMapping", "r.Get(\"/path\", h.method)"],
+      ["@PathVariable, @RequestParam", "chi.URLParam(r, k), r.URL.Query().Get(k)"],
+      ["@RequestBody + Jackson", "json.NewDecoder(r.Body).Decode(&req)"],
+      ["@Service, @Component", "struct in internal/<domain>/"],
+      ["@Autowired / constructor injection", "explicit constructor in main()"],
+      ["@Repository + JpaRepository", "Store interface + database/sql or sqlc"],
+      ["@Transactional", "manual tx via store.WithTx(fn)"],
+      ["@Valid + Bean Validation", "go-playground/validator/v10"],
+      ["application.yml + @Value", "env struct + caarlos0/env"],
+      ["@ConfigurationProperties", "tagged Config struct"],
+      ["Logback / SLF4J", "log/slog (stdlib, Go 1.21+)"],
+      ["Micrometer / Actuator", "prometheus/client_golang + /metrics"],
+      ["Spring Cloud Sleuth", "go.opentelemetry.io/otel"],
+      ["Spring Security", "middleware funcs (auth, RBAC by hand)"],
+      ["@Scheduled", "time.Ticker in a goroutine"],
+      ["@Async / @EnableAsync", "go func() { ... }"],
+      ["RestTemplate / WebClient", "net/http.Client (reuse one instance)"],
+      ["@KafkaListener", "segmentio/kafka-go or confluent-kafka-go"],
+      ["JUnit + Mockito", "testing package + hand-rolled fakes"],
+      ["Maven / Gradle", "go mod (built in)"],
+      ["Spring Boot DevTools", "air for hot reload"],
+      ["jar / fat jar", "single static binary from go build"]
+    ]
+  },
+  {
+    section: "advanced", name: "Migration playbook", sub: "How to actually move a Spring Boot service.",
+    isPlaybook: true,
+    rows: [
+      ["1. Pick a leaf service", "Start with the smallest service in your DAG — one with few inbound dependencies. Don't start with the user-facing monolith."],
+      ["2. Keep the contract", "Same REST paths, same JSON shapes, same database schema. The migration is a rewrite, not a redesign. Save the redesign for after you're stable."],
+      ["3. Stand up Go in parallel", "Deploy the Go service alongside Spring. Route by header or path prefix (<code>X-Backend: go</code>). 0% traffic to start."],
+      ["4. Contract-test against Spring", "Capture real Spring responses (golden files). Replay them as test cases against Go. Differences must be intentional and documented."],
+      ["5. Shadow traffic", "Mirror production reads to Go via your gateway. Compare responses async. Fix divergences before you cut over."],
+      ["6. Canary writes", "Once reads match, cut over writes 1% → 10% → 50% → 100% over days, not minutes. Watch error rates and p99 latency."],
+      ["7. Decommission", "Keep Spring running on standby for a release cycle. Then delete the repo. <em>Don't</em> leave dead JVMs running 'just in case' — they rot."]
+    ],
+    note: "<strong>The pattern that works: parallel deployment, contract preservation, gradual cutover.</strong> The pattern that fails: rewrite, swap, pray. Treat the Go version as a replacement <em>implementation</em> of the same contract, not a new product. Resist the urge to fix Spring's design mistakes in the same change — log them and queue them for after.",
+    gotchas: [
+      ["Datetime handling differs", "Java's <code>Instant</code> vs Go's <code>time.Time</code> serialize slightly differently (precision, timezone format). Lock down JSON formatting early or contract tests will lie."],
+      ["Database connection pooling has different defaults", "HikariCP defaults aren't Go's defaults. Set <code>SetMaxOpenConns</code>, <code>SetMaxIdleConns</code>, <code>SetConnMaxLifetime</code> explicitly — the zero values are wrong for production."]
+    ]
+  }
+];
+
+// minimal syntax highlighter
+function highlight(code, lang) {
+  const escape = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  code = escape(code);
+  const kwJava = ['public','private','protected','class','interface','void','static','final','new','return','if','else','for','while','try','catch','throw','throws','import','package','this','extends','implements','abstract','var'];
+  const kwGo = ['package','import','func','var','const','type','struct','interface','return','if','else','for','range','go','chan','map','defer','select','switch','case','break','continue','nil'];
+  const kw = lang === 'java' ? kwJava : kwGo;
+  code = code.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+  code = code.replace(/(#[^\n]*)/g, '<span class="cm">$1</span>');
+  code = code.replace(/("[^"\n]*"|`[^`\n]*`)/g, '<span class="st">$1</span>');
+  if (lang === 'java') {
+    code = code.replace(/(@[A-Za-z]+)/g, '<span class="ann">$1</span>');
+  }
+  const kwRe = new RegExp('\\b(' + kw.join('|') + ')\\b', 'g');
+  code = code.replace(kwRe, '<span class="kw">$1</span>');
+  code = code.replace(/\b([A-Z][A-Za-z0-9_]*)\b/g, '<span class="ty">$1</span>');
+  code = code.replace(/([a-z_][A-Za-z0-9_]*)(\s*\()/g, '<span class="nm">$1</span>$2');
+  return code;
+}
+
+let idx = 0;
+let MODE = 'java'; // 'java' or 'plain'
+const tabsEl = document.getElementById('tabs');
+const topicEl = document.getElementById('topic');
+const fillEl = document.getElementById('fill');
+const plabelEl = document.getElementById('plabel');
+
+let lastSection = null;
+LESSONS.forEach((l, i) => {
+  if (l.section !== lastSection) {
+    const head = document.createElement('div');
+    head.className = 'tab section-head';
+    head.textContent = l.section;
+    tabsEl.appendChild(head);
+    lastSection = l.section;
+  }
+  const b = document.createElement('button');
+  b.className = 'tab';
+  b.innerHTML = `<span>${l.name}</span><span class="n">${String(i+1).padStart(2,'0')}</span>`;
+  b.addEventListener('click', () => { idx = i; render(); });
+  tabsEl.appendChild(b);
+});
+
+function renderMap(l) {
+  return `
+    <div class="topic-head">
+      <h2>${l.name}</h2>
+      <div class="topic-num">${String(idx+1).padStart(2,'0')} / ${String(LESSONS.length).padStart(2,'0')}</div>
+    </div>
+    <div class="topic-sub">${l.sub}</div>
+    <div class="map-table">
+      <div class="map-row head"><div>Spring / Java</div><div class="arr">→</div><div>Go</div></div>
+      ${l.rows.map(r => `<div class="map-row"><div class="j">${r[0]}</div><div class="arr">→</div><div class="g">${r[1]}</div></div>`).join('')}
+    </div>
+  `;
+}
+
+function renderPlaybook(l) {
+  return `
+    <div class="topic-head">
+      <h2>${l.name}</h2>
+      <div class="topic-num">${String(idx+1).padStart(2,'0')} / ${String(LESSONS.length).padStart(2,'0')}</div>
+    </div>
+    <div class="topic-sub">${l.sub}</div>
+    <div class="arch">
+      <div class="arch-title">seven-step cutover</div>
+      ${l.rows.map(r => `
+        <div class="arch-row">
+          <div class="arch-label">${r[0]}</div>
+          <div style="font-size:12.5px;color:var(--ink-2);line-height:1.65;flex:1;min-width:0">${r[1]}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="note">${l.note}</div>
+    <div class="gotchas">
+      ${l.gotchas.map(g => `<div class="gotcha"><div class="hd">gotcha</div><p><strong style="color:var(--ink)">${g[0]}.</strong> ${g[1]}</p></div>`).join('')}
+    </div>
+  `;
+}
+
+function renderStandard(l) {
+  if (MODE === 'plain') {
+    const intro = l.plainIntro || l.note;
+    const noteText = l.plainNote || l.note;
+    return `
+      <div class="topic-head">
+        <h2>${l.name}</h2>
+        <div class="topic-num">${String(idx+1).padStart(2,'0')} / ${String(LESSONS.length).padStart(2,'0')}</div>
+      </div>
+      <div class="topic-sub">${l.sub}</div>
+      <div class="intro-card">
+        <div class="intro-label">what this is</div>
+        <div class="intro-body">${intro}</div>
+      </div>
+      <div class="pane go single">
+        <div class="pane-head">
+          <div class="lang"><span class="badge"></span>go</div>
+          <button class="copy" data-lang="go">copy</button>
+        </div>
+        <pre class="code">${highlight(l.go, 'go')}</pre>
+      </div>
+      <div class="note">${noteText}</div>
+      <div class="gotchas">
+        ${l.gotchas.map(g => `<div class="gotcha"><div class="hd">heads up</div><p><strong style="color:var(--ink)">${g[0]}.</strong> ${g[1]}</p></div>`).join('')}
+      </div>
+    `;
+  }
+  return `
+    <div class="topic-head">
+      <h2>${l.name}</h2>
+      <div class="topic-num">${String(idx+1).padStart(2,'0')} / ${String(LESSONS.length).padStart(2,'0')}</div>
+    </div>
+    <div class="topic-sub">${l.sub}</div>
+    <div class="panes">
+      <div class="pane java">
+        <div class="pane-head">
+          <div class="lang"><span class="badge"></span>java / spring</div>
+          <button class="copy" data-lang="java">copy</button>
+        </div>
+        <pre class="code">${highlight(l.java, 'java')}</pre>
+      </div>
+      <div class="pane go">
+        <div class="pane-head">
+          <div class="lang"><span class="badge"></span>go</div>
+          <button class="copy" data-lang="go">copy</button>
+        </div>
+        <pre class="code">${highlight(l.go, 'go')}</pre>
+      </div>
+    </div>
+    <div class="note">${l.note}</div>
+    <div class="gotchas">
+      ${l.gotchas.map(g => `<div class="gotcha"><div class="hd">gotcha</div><p><strong style="color:var(--ink)">${g[0]}.</strong> ${g[1]}</p></div>`).join('')}
+    </div>
+  `;
+}
+
+function renderAdvancedFallback(l) {
+  return `
+    <div class="topic-head">
+      <h2>${l.name}</h2>
+      <div class="topic-num">${String(idx+1).padStart(2,'0')} / ${String(LESSONS.length).padStart(2,'0')}</div>
+    </div>
+    <div class="topic-sub">${l.sub}</div>
+    <div class="note" style="border-left-color:var(--go);background:rgba(0,173,216,.05)">
+      <strong style="color:var(--go)">Advanced section is Spring Boot → Go.</strong>
+      This module assumes Spring Boot familiarity, since it walks through converting a real Java microservice (controllers, services, repositories, config). If you're coming from Flask, FastAPI, Express, or .NET, switch to <strong>Java mode</strong> above — the Go side is universally useful, and the Java/Spring side translates fairly directly to whatever web framework you already know.
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn" onclick="setMode('java')" style="font-size:11.5px">Switch to Java mode →</button>
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  const l = LESSONS[idx];
+  // In plain mode, advanced topics (Spring-specific) get a friendly fallback
+  const inAdvancedFallback = MODE === 'plain' && l.section === 'advanced';
+  if (inAdvancedFallback) topicEl.innerHTML = renderAdvancedFallback(l);
+  else if (l.isMap) topicEl.innerHTML = renderMap(l);
+  else if (l.isPlaybook) topicEl.innerHTML = renderPlaybook(l);
+  else topicEl.innerHTML = renderStandard(l);
+
+  const tabBtns = tabsEl.querySelectorAll('.tab:not(.section-head)');
+  tabBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+  const activeBtn = tabBtns[idx];
+  if (activeBtn) activeBtn.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+
+  fillEl.style.width = ((idx+1) / LESSONS.length * 100) + '%';
+  plabelEl.textContent = String(idx+1).padStart(2,'0') + ' / ' + String(LESSONS.length).padStart(2,'0');
+
+  const playBtn = document.getElementById('play');
+  playBtn.disabled = !l.play;
+  playBtn.style.display = l.play ? '' : 'none';
+
+  topicEl.querySelectorAll('.copy').forEach(btn => {
+    btn.addEventListener('click', () => {
+      let code;
+      if (btn.dataset.lang === 'left') {
+        code = MODE === 'plain' && l.plain ? l.plain : l.java;
+      } else if (btn.dataset.lang === 'java') {
+        code = l.java;
+      } else {
+        code = l.go;
+      }
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = 'copied';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1400);
+      });
+    });
+  });
+}
+
+function setMode(m) {
+  MODE = m;
+  document.querySelectorAll('#mode-toggle button').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === m);
+  });
+  render();
+}
+
+document.querySelectorAll('#mode-toggle button').forEach(b => {
+  b.addEventListener('click', () => setMode(b.dataset.mode));
+});
+
+document.getElementById('prev').addEventListener('click', () => { idx = (idx - 1 + LESSONS.length) % LESSONS.length; render(); window.scrollTo({top:0,behavior:'smooth'}); });
+document.getElementById('next').addEventListener('click', () => { idx = (idx + 1) % LESSONS.length; render(); window.scrollTo({top:0,behavior:'smooth'}); });
+document.getElementById('play').addEventListener('click', () => {
+  const l = LESSONS[idx];
+  if (!l.play) return;
+  const code = encodeURIComponent(l.play);
+  window.open('https://go.dev/play/?body=' + code, '_blank');
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') { idx = (idx + 1) % LESSONS.length; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+  if (e.key === 'ArrowLeft') { idx = (idx - 1 + LESSONS.length) % LESSONS.length; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor junk
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Node (in case anyone runs validators here)
+node_modules/
